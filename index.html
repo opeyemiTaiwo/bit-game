@@ -16,8 +16,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#FFF7E8,#141B33);--ink:light-dark(#1E2A4A,#F4F1E8);--card:light-dark(#FFFFFF,#1F2848);--soft:light-dark(#F3E9D6,#2A3459);--teal:#2EC4B6;--coral:#FF6B6B;--yel:#FFD166;--purp:#7B61FF;--blue:#4D96FF;--green:#3BB273;--navy:#1E2A4A;--gold:#F5B700}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100dvh}
 button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:8px 20px;font-weight:700;color:#fff;background:var(--navy);transition:transform .12s}
 button:hover{transform:translateY(-2px)}button:active{transform:translateY(1px)}
 button:focus-visible,input:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
@@ -29,19 +29,19 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .bump{animation:bump .5s}
 @keyframes bump{40%{transform:scale(1.25)}}
 .snd{background:transparent;border:2px solid #fff;min-height:44px;padding:4px 14px}
-main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
-.stage{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:22px;align-items:start}
-.host{position:sticky;top:12px;display:grid;justify-items:center;gap:8px}
+main{flex:1;width:100%;max-width:1680px;margin:0 auto;padding:clamp(12px,2vh,24px) max(3vw,16px);display:flex}
+.stage{flex:1;display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:clamp(14px,2vw,28px);align-items:stretch}
+.host{position:sticky;top:12px;align-self:start;display:grid;justify-items:center;gap:8px}
 .bubble{position:relative;background:var(--card);border-radius:22px;padding:14px 18px;font-size:19px;font-weight:600;box-shadow:0 4px 0 var(--soft);width:100%;min-height:76px}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-12px;border:12px solid transparent;border-top-color:var(--card);border-bottom:0}
-.bit{width:100%;max-width:240px;animation:bob 2.6s ease-in-out infinite}
+.bit{width:100%;max-width:clamp(200px,24vh,300px);animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
-.board{background:var(--card);border-radius:28px;padding:clamp(16px,3vw,30px);box-shadow:0 6px 0 var(--soft);min-height:420px}
-.board h2{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:800}
+.board{background:var(--card);border-radius:28px;padding:clamp(16px,2.6vw,36px);box-shadow:0 6px 0 var(--soft);min-height:calc(100dvh - 120px)}
+.board h2{font-size:clamp(30px,3vw,46px);line-height:1.05;margin:0 0 4px;font-weight:800}
 .sub{margin:0 0 16px;opacity:.8}
 .item{display:grid;justify-items:center;gap:6px;text-align:center;padding:18px;border-radius:24px;background:var(--soft)}
-.item svg{width:150px;height:150px}
-.item .name{font-size:24px;font-weight:700;line-height:1.15}
+.item svg{width:clamp(140px,24vh,250px);height:clamp(140px,24vh,250px)}
+.item .name{font-size:clamp(22px,2.2vw,30px);font-weight:700;line-height:1.15}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 .row button{flex:1 1 160px;font-size:21px;min-height:60px}
 .b-teal{background:var(--teal)}.b-coral{background:var(--coral)}.b-purp{background:var(--purp)}.b-blue{background:var(--blue)}.b-green{background:var(--green)}.b-yel{background:var(--yel);color:var(--navy)}
@@ -57,14 +57,15 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .num{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:800}
 .mis b{font-size:21px;line-height:1.1;display:block}.mis small{font-size:15px;opacity:.8}
 .won{font-weight:800;color:#B07D00}
-.arena{position:relative;height:320px;border-radius:24px;background:linear-gradient(#DDF3FF,#BFE6FA 52%,#9AD08A 52%,#9AD08A 66%,#C9CFDB 66%);overflow:hidden}
-.kid{position:absolute;bottom:22px;width:110px;margin-left:-55px;transition:left .6s ease-in-out;cursor:pointer;background:none;border:0;padding:0;min-height:0;border-radius:0}
-.kid svg{width:110px;height:190px;display:block}
-.tag{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:var(--teal);color:#fff;border-radius:99px;padding:0 14px;font-weight:800;font-size:22px;white-space:nowrap}
-.pole{position:absolute;margin-left:-20px;bottom:10px;width:40px;height:250px;border-radius:16px;background:linear-gradient(90deg,#8A94A6,#B9C2D3 40%,#7B8496);z-index:5;pointer-events:none}
+.arena{--kw:clamp(70px,9vw,128px);--frontrow:10px;--backrow:clamp(48px,7vh,80px);position:relative;height:clamp(320px,50vh,600px);border-radius:24px;background:linear-gradient(#DDF3FF,#BFE6FA 52%,#9AD08A 52%,#9AD08A 66%,#C9CFDB 66%);overflow:hidden}
+.kid{position:absolute;bottom:22px;width:var(--kw);margin-left:calc(var(--kw) / -2);transition-property:left,bottom;transition-timing-function:ease-in-out;transition-duration:.6s;cursor:pointer;background:none;border:0;padding:0;min-height:0;border-radius:0}
+.kid.far svg{filter:brightness(.93)}
+.kid svg{width:var(--kw);height:calc(var(--kw) * 1.727);display:block}
+.tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--teal);color:#fff;border-radius:99px;padding:0 14px;font-weight:800;font-size:22px;white-space:nowrap}
+.pole{position:absolute;margin-left:-20px;bottom:30px;width:40px;height:78%;border-radius:16px;background:linear-gradient(90deg,#8A94A6,#B9C2D3 40%,#7B8496);z-index:5;pointer-events:none}
 .opt{display:grid;gap:10px}.opt button{background:var(--soft);color:var(--ink);text-align:left;font-size:20px;border:3px solid transparent}
 .opt button:hover{border-color:var(--teal)}
-.say{background:var(--soft);border-radius:20px;padding:16px 18px;font-size:22px;font-weight:700}
+.say{background:var(--soft);border-radius:20px;padding:16px 18px;font-size:clamp(20px,2vw,26px);font-weight:700}
 .conf{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:700}
 .conf .meter{flex:1}.conf .meter i{background:var(--yel)}
 .big{font-size:clamp(46px,9vw,84px);font-weight:800;line-height:1;margin:6px 0}
@@ -83,7 +84,7 @@ input{font:inherit;font-size:22px;padding:10px 16px;border-radius:16px;border:3p
 .walker svg{width:54px;height:93px;display:block}
 .walker.rev{animation-direction:reverse}
 @keyframes cross{from{left:-10%}to{left:110%}}
-.car{position:absolute;bottom:2px;left:-45%;width:clamp(150px,34%,240px);z-index:8;pointer-events:none}
+.car{position:absolute;bottom:0;left:-45%;width:clamp(150px,30%,300px);z-index:12;pointer-events:none}
 .car svg{width:100%;display:block}
 .car.rev svg{transform:scaleX(-1)}
 .car.go{animation:drive 1.9s linear forwards}
@@ -97,7 +98,7 @@ input{font:inherit;font-size:22px;padding:10px 16px;border-radius:16px;border:3p
 .gm{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:4px;text-align:center;padding:14px 6px 12px;border-radius:24px;transition:transform .15s}
 .gm:hover:not([disabled]){transform:translateY(-4px)}
 .gm:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
-.gm .disc{position:relative;width:clamp(96px,16vw,138px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#fff 0 56%,var(--c) 57%);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 60%,#000 0%),inset 0 0 0 6px color-mix(in srgb,var(--c) 75%,#fff)}
+.gm .disc{position:relative;width:clamp(96px,min(15vw,22vh),190px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#fff 0 56%,var(--c) 57%);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 60%,#000 0%),inset 0 0 0 6px color-mix(in srgb,var(--c) 75%,#fff)}
 .gm:not(.open) .disc{filter:saturate(.9)}
 .gm:not(.open):hover .disc{animation:wiggle .5s}
 .gm[disabled]{opacity:1}
@@ -132,13 +133,14 @@ input{font:inherit;font-size:22px;padding:10px 16px;border-radius:16px;border:3p
 .party i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(720px) rotate(540deg);opacity:0}}
 
-@media(max-width:700px){.stage{grid-template-columns:1fr}.host{position:static;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px}#bitBox{order:-1}.bit{max-width:96px}.bubble{font-size:17px;min-height:0}.top h1{font-size:22px}.bubble::after{left:-12px;top:50%;bottom:auto;margin:-12px 0 0;border:12px solid transparent;border-right-color:var(--card);border-left:0}.board h2{font-size:28px}.item svg{width:120px;height:120px}.arena{height:280px}.walker{bottom:76px;width:42px;margin-left:-21px}.walker svg{width:42px;height:72px}.kid{width:84px;margin-left:-42px}.kid svg{width:84px;height:150px}}
+@media(max-width:700px){#fs{display:none}.top{gap:8px}.top h1{font-size:20px}.snd{padding:2px 10px;font-size:15px}.board{min-height:0}.stage{grid-template-columns:1fr}.host{position:static;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px}#bitBox{order:-1}.bit{max-width:96px}.bubble{font-size:17px;min-height:0}.top h1{font-size:22px}.bubble::after{left:-12px;top:50%;bottom:auto;margin:-12px 0 0;border:12px solid transparent;border-right-color:var(--card);border-left:0}.board h2{font-size:28px}.item svg{width:120px;height:120px}.arena{height:300px;--kw:62px;--backrow:44px}.tag{font-size:16px;padding:0 9px}}
 @media(prefers-reduced-motion:reduce){.bit{animation:none}.kid{transition:none}.walker{animation:none}.car{display:none}.slot{animation:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
   <h1>Bit's AI Adventure</h1>
+  <button class="snd" id="fs">Full screen</button>
   <button class="snd" id="snd" aria-pressed="false">Bit's voice: off</button>
   <div class="coins" aria-live="polite"><span class="coin">B</span><span id="coinN">0</span></div>
 </header>
@@ -219,7 +221,7 @@ const MIS = [
   {id:'m1', t:'Is it AI?', d:'Spot the things that use AI', c:'#2EC4B6', ic:'video'},
   {id:'m2', t:'Help Bit learn', d:'Teach Bit with examples', c:'#FF6B6B', ic:'muffin'},
   {id:'m3', t:'Trust or check?', d:'Is Bit confidently wrong?', c:'#7B61FF', ic:'mag'},
-  {id:'m4', t:"Who's who?", d:'Track the right kid each round', c:'#4D96FF', ic:'kidi'},
+  {id:'m4', t:"Who's who?", d:'Find the right number in a crowd', c:'#4D96FF', ic:'kidi'},
   {id:'m5', t:'Safe or private?', d:'Be an AI detective', c:'#3BB273', ic:'shield'},
   {id:'m6', t:'Find your AI career', d:'Match your talents to a job', c:'#F5B700', ic:'flag'},
 ];
@@ -383,26 +385,26 @@ m3(){
 },
 m4(){
   const mid = 'm4';
-  const kids = [['#2EC4B6','#2A1A12','#8D5524'],['#FF6B6B','#6B3E26','#F1C27D'],['#7B61FF','#1E1E1E','#C68642']];
-  const rounds = [{sw:2, ms:850, crowd:3, cars:1},{sw:3, ms:720, crowd:4, cars:1},{sw:3, ms:620, crowd:5, cars:2},{sw:4, ms:540, crowd:6, cars:2},{sw:5, ms:480, crowd:8, cars:2}];
-  const SH = ['#F79D3B','#9AA5B1','#FF6B9A','#5C9E6E','#C9A227','#6B7FD7','#B565A7','#E0A458'], HR = ['#2A1A12','#6B3E26','#1E1E1E','#C2783A'], SK = ['#8D5524','#F1C27D','#C68642','#FFDBAC','#5C3A21'];
+  const PEO = [['#2EC4B6','#2A1A12','#8D5524'],['#FF6B6B','#6B3E26','#F1C27D'],['#7B61FF','#1E1E1E','#C68642'],['#F79D3B','#2A1A12','#FFDBAC'],['#3BB273','#C2783A','#8D5524'],['#4D96FF','#1E1E1E','#F1C27D'],['#FF6B9A','#6B3E26','#5C3A21']];
+  const rounds = [{n:3, mv:3, ms:850, cars:1},{n:4, mv:4, ms:760, cars:1},{n:5, mv:5, ms:680, cars:2},{n:6, mv:6, ms:610, cars:2},{n:7, mv:7, ms:550, cars:2}];
   const CARC = ['#FF6B6B','#FFD166','#4D96FF','#3BB273'];
-  const carSVG = c => `<svg viewBox="0 0 240 110" aria-hidden="true"><ellipse cx="120" cy="102" rx="108" ry="7" fill="#1E2A4A" opacity=".2"/><path d="M14 78 Q14 54 40 50 L70 22 Q78 14 92 14 L160 14 Q174 14 184 24 L210 50 Q232 54 232 76 L232 84 Q232 90 226 90 L20 90 Q14 90 14 84Z" fill="${c}"/><path d="M78 26 Q84 22 92 22 L118 22 L118 50 L56 50Z" fill="#CDEFFF"/><path d="M128 22 L160 22 Q168 22 174 28 L196 50 L128 50Z" fill="#CDEFFF"/><rect x="210" y="60" width="16" height="10" rx="4" fill="#FFF3B0"/><rect x="18" y="62" width="12" height="8" rx="3" fill="#FF6B6B"/><path d="M14 72 H232" stroke="#fff" stroke-width="3" opacity=".35"/><circle cx="64" cy="88" r="18" fill="#1E2A4A"/><circle cx="64" cy="88" r="8" fill="#B9C2D3"/><circle cx="184" cy="88" r="18" fill="#1E2A4A"/><circle cx="184" cy="88" r="8" fill="#B9C2D3"/></svg>`;
+  const carSVG = c => `<svg viewBox="0 0 240 110" aria-hidden="true"><ellipse cx="120" cy="102" rx="108" ry="7" fill="#1E2A4A" opacity=".2"/><path d="M14 78 Q14 54 40 50 L70 22 Q78 14 92 14 L160 14 Q174 14 184 24 L210 50 Q232 54 232 76 L232 84 Q232 90 226 90 L20 90 Q14 90 14 84Z" fill="${c}"/><path d="M78 26 Q84 22 92 22 L118 22 L118 50 L56 50Z" fill="#CDEFFF"/><path d="M128 22 L160 22 Q168 22 174 28 L196 50 L128 50Z" fill="#CDEFFF"/><rect x="210" y="60" width="16" height="10" rx="4" fill="#FFF3B0"/><rect x="18" y="62" width="12" height="8" rx="3" fill="#FF6B6B"/><circle cx="64" cy="88" r="18" fill="#1E2A4A"/><circle cx="64" cy="88" r="8" fill="#B9C2D3"/><circle cx="184" cy="88" r="18" fill="#1E2A4A"/><circle cx="184" cy="88" r="8" fill="#B9C2D3"/></svg>`;
+  const goal = [];
+  rounds.forEach((R, k) => { let g; do { g = Math.floor(Math.random() * R.n); } while (k && g === goal[k-1]); goal.push(g); });
   let r = 0;
-  const X = [17, 50, 83];
-  const goal = [Math.floor(Math.random()*3)];
-  while (goal.length < rounds.length) { const prev = goal[goal.length-1]; goal.push((prev + 1 + Math.floor(Math.random()*2)) % 3); }
   const play = () => {
-    if (r >= rounds.length) return celebrate(mid, "AI uses clues like clothes and how people walk to keep tags right. That's what Ope studies!");
-    let pos = [0,1,2];
-    const G = goal[r] + 1;
-    const R = rounds[r];
-    setBit('happy', r === 0 ? `Watch kid #${G}. Look out for the busy crowd and the car driving past!` : `Round ${r+1}: new target! Watch kid #${G}. More people now, and faster!`);
+    if (r >= rounds.length) return celebrate(mid, "AI uses clues like clothes and how people walk to keep the right tag on everyone. That's what Ope studies!");
+    const R = rounds[r], G = goal[r] + 1, M = R.n + 2;
+    const slot = k => ({x: 8 + k * (84 / (M - 1)), back: k % 2 === 0});
+    const occ = shuffle(Array.from({length:M}, (_,k)=>k)).slice(0, R.n); // occ[person] = slot
+    setBit('happy', r === 0 ? `Everyone has a number. Watch #${G}! People will crowd in front of and behind each other, and a car will drive past.` : `Round ${r+1}: new target! Watch #${G}. ${R.n} people now, and faster!`);
     board.innerHTML = `${progress(r)}<h2>Who's who?</h2><p class="sub">Name tags will hide. Then find <b class="find">#${G}</b>!</p>
-    <div class="arena" id="ar">${Array.from({length:R.crowd},(_,w)=>`<div class="walker ${w%2?'rev':''}" style="animation-duration:${6+Math.random()*5}s;animation-delay:-${Math.random()*8}s">${kidSVG(SH[(w+r)%SH.length], HR[w%HR.length], SK[(w*3+r)%SK.length])}</div>`).join('')}<div class="pole" style="left:35%"></div><div class="pole" style="left:65%"></div><div class="car" id="car">${carSVG(CARC[r%CARC.length])}</div>${kids.map((k,j)=>`<button class="kid" data-k="${j}" style="left:${X[j]}%;z-index:${j+2}" aria-label="Kid ${j+1}">${kidSVG(...k)}<span class="tag">#${j+1}</span></button>`).join('')}</div>
+    <div class="arena" id="ar"><div class="pole" style="left:31%"></div><div class="pole" style="left:69%"></div><div class="car" id="car">${carSVG(CARC[r % CARC.length])}</div>
+    ${Array.from({length:R.n}, (_,p) => `<button class="kid" data-k="${p}" aria-label="Person ${p+1}">${kidSVG(...PEO[p])}<span class="tag">#${p+1}</span></button>`).join('')}</div>
     <div class="row"><button class="b-blue" id="st">Start the walk</button></div>`;
     const els = [...board.querySelectorAll('.kid')];
-    els.forEach(e => { e.disabled = true; e.style.transitionDuration = rounds[r].ms + 'ms'; });
+    const place = p => { const q = slot(occ[p]); const e = els[p]; e.style.left = q.x + '%'; e.style.bottom = q.back ? 'var(--backrow)' : 'var(--frontrow)'; e.style.zIndex = q.back ? 2 + (p % 2) : 7 + (p % 2); e.classList.toggle('far', q.back); };
+    els.forEach((e, p) => { e.disabled = true; e.style.transitionDuration = R.ms + 'ms'; place(p); });
     const car = $('#car');
     const drive = rev => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; car.classList.remove('go','rev'); void car.offsetWidth; if (rev) car.classList.add('rev'); car.classList.add('go'); };
     $('#st').onclick = () => {
@@ -410,27 +412,32 @@ m4(){
       els.forEach(e => e.querySelector('.tag').textContent = '?');
       let n = 0;
       const step = () => {
-        if (n >= rounds[r].sw) {
-          setBit('happy', `Which kid is #${G}? Tap them!`);
+        if (n >= R.mv) {
+          car.classList.remove('go','rev');
+          setBit('happy', `Which one is #${G}? Tap them!`);
           els.forEach(e => { e.disabled = false; e.onclick = () => {
             const ok = +e.dataset.k === goal[r];
             els.forEach((x,j) => { x.disabled = true; x.querySelector('.tag').textContent = '#'+(j+1); });
-            record(mid, ok?PER:0);
             els[goal[r]].querySelector('.tag').classList.add('hit');
-            setBit(ok?'happy':'confused', ok ? `+${PER} coins! You found #${G}!` : `Coin locked. That wasn't #${G}. The tags got mixed up! That happens to AI too.`);
+            record(mid, ok?PER:0);
+            setBit(ok?'happy':'confused', ok ? `+${PER} coins! You found #${G}!` : `Coin locked. That wasn't #${G}. In a crowd, tags get mixed up. That happens to AI too!`);
             const rw = document.createElement('div'); rw.className='row'; rw.innerHTML = `<button id="nx">${r+1<rounds.length?'Next round':'Finish mission'}</button>`; board.appendChild(rw);
             $('#nx').onclick = () => { r++; play(); };
           }; });
           return;
         }
         if (n === 0) drive(false);
-        if (R.cars > 1 && n === R.sw - 2) drive(true);
-        const a = Math.floor(Math.random()*3), b = (a + 1 + Math.floor(Math.random()*2)) % 3;
-        const ka = pos.indexOf(a), kb = pos.indexOf(b);
-        pos[ka] = b; pos[kb] = a;
-        els[ka].style.left = X[b] + '%'; els[kb].style.left = X[a] + '%';
-        els[ka].style.zIndex = 2 + (n%2); els[kb].style.zIndex = 3 - (n%2);
-        n++; setTimeout(step, rounds[r].ms + 150);
+        if (R.cars > 1 && n === R.mv - 2) drive(true);
+        const free = Array.from({length:M}, (_,k)=>k).filter(k => !occ.includes(k));
+        const a = Math.floor(Math.random() * R.n);
+        if (Math.random() < 0.45 && free.length) {
+          occ[a] = free[Math.floor(Math.random() * free.length)]; place(a);
+        } else {
+          let b; do { b = Math.floor(Math.random() * R.n); } while (b === a);
+          [occ[a], occ[b]] = [occ[b], occ[a]]; place(a); place(b);
+          if (R.n > 4 && Math.random() < 0.6) { const c2 = Array.from({length:R.n},(_,k)=>k).filter(k => k!==a && k!==b); const c = c2[Math.floor(Math.random()*c2.length)]; const f2 = Array.from({length:M}, (_,k)=>k).filter(k => !occ.includes(k)); if (f2.length) { occ[c] = f2[0]; place(c); } }
+        }
+        n++; setTimeout(step, R.ms + 160);
       };
       setTimeout(step, 400);
     };
@@ -518,6 +525,8 @@ function showResults(){
 }
 
 $('#snd').onclick = () => { voice = !voice; $('#snd').textContent = "Bit's voice: " + (voice?'on':'off'); $('#snd').setAttribute('aria-pressed', voice); if (!voice) { try { speechSynthesis.cancel(); } catch(e){} } else setBit('happy', $('#bub').textContent); };
+$('#fs').onclick = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => setBit('confused', "Full screen isn't allowed here. Try the Full screen button on your hosted link, or press F11.")); } catch(e) {} };
+document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
 window.claude?.hot?.snapshot?.(() => S);
 const start = d => { if (d && d.name && d.done) { S = Object.assign(S, d); $('#coinN').textContent = S.coins; showHub(); } else showStart(); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
