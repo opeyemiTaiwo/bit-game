@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bit's AI Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright, friendly game for kids 8-12, same world as the "What is AI?" video
+   IDEA a pocket arcade cabinet hosted by Bit the robot, six missions on a level map
+   PICTURE Bit (large, animated) beside each mission's play board; the board itself is the picture
+   COLOUR cream ground, navy ink, teal/coral/yellow/purple mission colours, gold coins
+   TYPE Baloo 2 for everything (rounded, readable for kids)
+   LAYOUT top bar with coins; Bit left + board right on laptop; Bit row then board on phone */
+:root{color-scheme:light dark;--bg:light-dark(#FFF7E8,#141B33);--ink:light-dark(#1E2A4A,#F4F1E8);--card:light-dark(#FFFFFF,#1F2848);--soft:light-dark(#F3E9D6,#2A3459);--teal:#2EC4B6;--coral:#FF6B6B;--yel:#FFD166;--purp:#7B61FF;--blue:#4D96FF;--green:#3BB273;--navy:#1E2A4A;--gold:#F5B700}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:8px 20px;font-weight:700;color:#fff;background:var(--navy);transition:transform .12s}
+button:hover{transform:translateY(-2px)}button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default;transform:none}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);background:var(--navy);color:#fff}
+.top h1{font-size:26px;margin:0;flex:1;line-height:1.1;font-weight:800}
+.coins{display:flex;align-items:center;gap:8px;background:#fff;color:var(--navy);border-radius:99px;padding:4px 16px 4px 6px;font-weight:800;font-size:20px;white-space:nowrap}
+.coin{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE58A,var(--gold) 60%,#C98F00);box-shadow:inset 0 -3px 0 #B07D00;display:inline-grid;place-items:center;font-size:15px;color:#8A5A00;font-weight:800}
+.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.snd{background:transparent;border:2px solid #fff;min-height:44px;padding:4px 14px}
+main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.stage{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:22px;align-items:start}
+.host{position:sticky;top:12px;display:grid;justify-items:center;gap:8px}
+.bubble{position:relative;background:var(--card);border-radius:22px;padding:14px 18px;font-size:19px;font-weight:600;box-shadow:0 4px 0 var(--soft);width:100%;min-height:76px}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-12px;border:12px solid transparent;border-top-color:var(--card);border-bottom:0}
+.bit{width:100%;max-width:240px;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.board{background:var(--card);border-radius:28px;padding:clamp(16px,3vw,30px);box-shadow:0 6px 0 var(--soft);min-height:420px}
+.board h2{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:800}
+.sub{margin:0 0 16px;opacity:.8}
+.item{display:grid;justify-items:center;gap:6px;text-align:center;padding:18px;border-radius:24px;background:var(--soft)}
+.item svg{width:150px;height:150px}
+.item .name{font-size:24px;font-weight:700;line-height:1.15}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.row button{flex:1 1 160px;font-size:21px;min-height:60px}
+.b-teal{background:var(--teal)}.b-coral{background:var(--coral)}.b-purp{background:var(--purp)}.b-blue{background:var(--blue)}.b-green{background:var(--green)}.b-yel{background:var(--yel);color:var(--navy)}
+.fb{margin-top:14px;padding:12px 16px;border-radius:16px;font-weight:600;font-size:18px}
+.ok{background:color-mix(in srgb,var(--green) 18%,var(--card));border:2px solid var(--green)}
+.no{background:color-mix(in srgb,var(--coral) 16%,var(--card));border:2px solid var(--coral)}
+.meter{height:22px;border-radius:99px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .5s}
+.steps{display:flex;gap:6px;margin-bottom:12px}.steps span{flex:1;height:8px;border-radius:9px;background:var(--soft)}.steps span.d{background:var(--teal)}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.mis{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:16px;border-radius:24px;background:var(--card);box-shadow:0 5px 0 var(--soft);color:var(--ink);min-height:110px}
+.mis:hover{transform:translateY(-3px)}.mis:focus-visible{outline:4px solid var(--yel)}
+.num{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:800}
+.mis b{font-size:21px;line-height:1.1;display:block}.mis small{font-size:15px;opacity:.8}
+.won{font-weight:800;color:#B07D00}
+.arena{position:relative;height:320px;border-radius:24px;background:linear-gradient(#DDF3FF,#BFE6FA 52%,#9AD08A 52%,#9AD08A 66%,#C9CFDB 66%);overflow:hidden}
+.kid{position:absolute;bottom:22px;width:110px;margin-left:-55px;transition:left .6s ease-in-out;cursor:pointer;background:none;border:0;padding:0;min-height:0;border-radius:0}
+.kid svg{width:110px;height:190px;display:block}
+.tag{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:var(--teal);color:#fff;border-radius:99px;padding:0 14px;font-weight:800;font-size:22px;white-space:nowrap}
+.pole{position:absolute;margin-left:-20px;bottom:10px;width:40px;height:250px;border-radius:16px;background:linear-gradient(90deg,#8A94A6,#B9C2D3 40%,#7B8496);z-index:5;pointer-events:none}
+.opt{display:grid;gap:10px}.opt button{background:var(--soft);color:var(--ink);text-align:left;font-size:20px;border:3px solid transparent}
+.opt button:hover{border-color:var(--teal)}
+.say{background:var(--soft);border-radius:20px;padding:16px 18px;font-size:22px;font-weight:700}
+.conf{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:700}
+.conf .meter{flex:1}.conf .meter i{background:var(--yel)}
+.big{font-size:clamp(46px,9vw,84px);font-weight:800;line-height:1;margin:6px 0}
+.bars{display:grid;gap:10px;margin-top:16px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:600}
+.bar .meter i{background:var(--gold)}
+.stars{font-size:56px;letter-spacing:6px;color:var(--gold);line-height:1}
+.stars .off{color:var(--soft)}
+.career{border-radius:24px;padding:20px;color:#fff;margin-top:8px}
+.career h3{font-size:32px;margin:0;line-height:1.05}
+ol.st{margin:10px 0 0;padding-left:24px;font-size:18px}
+input{font:inherit;font-size:22px;padding:10px 16px;border-radius:16px;border:3px solid var(--teal);background:var(--card);color:var(--ink);width:min(100%,360px)}
+.hide{display:none}
+.kid:disabled{opacity:1}
+.walker{position:absolute;bottom:86px;width:54px;margin-left:-27px;z-index:1;pointer-events:none;animation:cross linear infinite;opacity:.95}
+.walker svg{width:54px;height:93px;display:block}
+.walker.rev{animation-direction:reverse}
+@keyframes cross{from{left:-10%}to{left:110%}}
+.car{position:absolute;bottom:2px;left:-45%;width:clamp(150px,34%,240px);z-index:8;pointer-events:none}
+.car svg{width:100%;display:block}
+.car.rev svg{transform:scaleX(-1)}
+.car.go{animation:drive 1.9s linear forwards}
+.car.go.rev{animation-name:driveback}
+@keyframes drive{from{left:-45%}to{left:110%}}
+@keyframes driveback{from{left:110%}to{left:-45%}}
+
+.find{display:inline-block;background:var(--teal);color:#fff;border-radius:99px;padding:0 12px;font-size:1.2em}
+.tag.hit{background:var(--gold);color:var(--navy);box-shadow:0 0 0 4px #fff}
+.hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.5vw,24px);margin-top:10px}
+.gm{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:4px;text-align:center;padding:14px 6px 12px;border-radius:24px;transition:transform .15s}
+.gm:hover:not([disabled]){transform:translateY(-4px)}
+.gm:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+.gm .disc{position:relative;width:clamp(96px,16vw,138px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#fff 0 56%,var(--c) 57%);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 60%,#000 0%),inset 0 0 0 6px color-mix(in srgb,var(--c) 75%,#fff)}
+.gm:not(.open) .disc{filter:saturate(.9)}
+.gm:not(.open):hover .disc{animation:wiggle .5s}
+.gm[disabled]{opacity:1}
+.gm .disc>svg{width:62%;height:62%}
+.gm .badge{position:absolute;right:-4px;bottom:-2px;width:42%;aspect-ratio:1;border-radius:50%;background:var(--navy);display:grid;place-items:center;border:4px solid var(--card)}
+.gm .badge svg{width:56%;height:56%}
+.gm.open .badge{background:transparent;border:0}.gm.open .badge .coin{width:100%;height:100%;font-size:clamp(14px,2.4vw,20px)}
+.gm.open{cursor:default}
+.gm.fresh .badge{animation:pop .7s .2s backwards}
+.gm b{font-size:clamp(17px,2.2vw,21px);line-height:1.1;margin-top:8px;color:var(--ink)}
+.gm small{font-size:14px;opacity:.8;color:var(--ink)}
+.gm.open small{color:#B07D00;opacity:1;font-weight:800}
+@keyframes wiggle{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@media(max-width:520px){.hub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.opt button{display:flex;align-items:center;gap:14px;padding:8px 16px}
+.opt button svg{width:56px;height:56px;flex:none;background:var(--card);border-radius:14px;padding:4px}
+.cic{display:grid;place-items:center;width:96px;height:96px;border-radius:24px;background:#fff}.cic svg{width:84px;height:84px}
+
+.vault{display:flex;justify-content:center;gap:clamp(8px,2vw,16px);flex-wrap:wrap;margin:22px 0 6px}
+.slot{width:clamp(54px,11vw,78px);height:clamp(54px,11vw,78px);border-radius:50%;display:grid;place-items:center;position:relative;background:var(--soft);border:4px dashed color-mix(in srgb,var(--ink) 25%,transparent)}
+.slot b{font-size:clamp(17px,3.4vw,24px);font-weight:800;color:#8A5A00}
+.slot.lock::before{content:"";width:40%;height:32%;border-radius:6px;background:color-mix(in srgb,var(--ink) 35%,transparent);margin-top:22%}
+.slot.lock::after{content:"";position:absolute;top:22%;left:50%;width:24%;height:26%;margin-left:-12%;border:4px solid color-mix(in srgb,var(--ink) 35%,transparent);border-bottom:0;border-radius:12px 12px 0 0}
+.slot.win,.slot.half{border:0;background:radial-gradient(circle at 35% 30%,#FFE58A,var(--gold) 60%,#C98F00);box-shadow:inset 0 -5px 0 #B07D00,0 0 0 6px color-mix(in srgb,var(--gold) 25%,transparent);animation:pop .6s backwards}
+.slot.half{opacity:.85}
+.slot.lock{animation:shake .5s backwards}
+@keyframes pop{0%{transform:scale(0) rotateY(180deg)}70%{transform:scale(1.25) rotateY(0)}100%{transform:scale(1)}}
+@keyframes shake{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.05);opacity:1}75%{transform:rotate(-8deg)}90%{transform:rotate(6deg)}}
+.board{position:relative;overflow:hidden}
+.party{position:absolute;inset:0;pointer-events:none;z-index:9}
+.party i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(720px) rotate(540deg);opacity:0}}
+
+@media(max-width:700px){.stage{grid-template-columns:1fr}.host{position:static;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px}#bitBox{order:-1}.bit{max-width:96px}.bubble{font-size:17px;min-height:0}.top h1{font-size:22px}.bubble::after{left:-12px;top:50%;bottom:auto;margin:-12px 0 0;border:12px solid transparent;border-right-color:var(--card);border-left:0}.board h2{font-size:28px}.item svg{width:120px;height:120px}.arena{height:280px}.walker{bottom:76px;width:42px;margin-left:-21px}.walker svg{width:42px;height:72px}.kid{width:84px;margin-left:-42px}.kid svg{width:84px;height:150px}}
+@media(prefers-reduced-motion:reduce){.bit{animation:none}.kid{transition:none}.walker{animation:none}.car{display:none}.slot{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Bit's AI Adventure</h1>
+  <button class="snd" id="snd" aria-pressed="false">Bit's voice: off</button>
+  <div class="coins" aria-live="polite"><span class="coin">B</span><span id="coinN">0</span></div>
+</header>
+<main>
+  <div class="stage">
+    <aside class="host">
+      <div class="bubble" id="bub">Hi! I'm Bit, your robot guide.</div>
+      <div id="bitBox"></div>
+    </aside>
+    <section class="board" id="board"></section>
+  </div>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const board = $('#board');
+
+/* ---------- drawings ---------- */
+function bitSVG(m){
+  const eyes = m==='confused' ? '<ellipse cx="84" cy="98" rx="11" ry="13" fill="#7CF5E6"/><ellipse cx="136" cy="98" rx="7" ry="7" fill="#7CF5E6"/>' : '<ellipse cx="84" cy="98" rx="11" ry="14" fill="#7CF5E6"/><ellipse cx="136" cy="98" rx="11" ry="14" fill="#7CF5E6"/>';
+  const mouth = m==='confused' ? '<path d="M92 128 q9 -8 18 2 t18 -2" stroke="#7CF5E6" stroke-width="6" fill="none" stroke-linecap="round"/>' : (m==='sure' ? '<path d="M88 122 q22 22 44 0" stroke="#7CF5E6" stroke-width="7" fill="#7CF5E6" stroke-linecap="round"/>' : '<path d="M90 122 q20 18 40 0" stroke="#7CF5E6" stroke-width="6" fill="none" stroke-linecap="round"/>');
+  return `<svg class="bit" viewBox="0 0 220 260" role="img" aria-label="Bit the robot">
+  <ellipse cx="110" cy="250" rx="70" ry="8" fill="#1E2A4A" opacity=".12"/>
+  <line x1="110" y1="44" x2="110" y2="20" stroke="#1E2A4A" stroke-width="6"/><circle cx="110" cy="16" r="10" fill="${m==='confused'?'#7B61FF':'#FF6B6B'}"/>
+  <path d="M58 175 L28 205" stroke="#3A7BE0" stroke-width="16" stroke-linecap="round"/><circle cx="26" cy="207" r="12" fill="#FFD166"/>
+  <path d="M162 175 L196 140" stroke="#3A7BE0" stroke-width="16" stroke-linecap="round"/><circle cx="198" cy="137" r="12" fill="#FFD166"/>
+  <rect x="56" y="150" width="108" height="88" rx="22" fill="#4D96FF"/><rect x="82" y="172" width="56" height="36" rx="9" fill="#fff" opacity=".9"/>
+  <circle cx="98" cy="190" r="6" fill="#FF6B6B"/><circle cx="110" cy="190" r="6" fill="#FFD166"/><circle cx="122" cy="190" r="6" fill="#2EC4B6"/>
+  <rect x="30" y="88" width="14" height="32" rx="6" fill="#3A7BE0"/><rect x="176" y="88" width="14" height="32" rx="6" fill="#3A7BE0"/>
+  <rect x="40" y="44" width="140" height="110" rx="32" fill="#4D96FF"/><rect x="40" y="44" width="140" height="22" rx="11" fill="#fff" opacity=".18"/>
+  <rect x="54" y="58" width="112" height="84" rx="22" fill="#1E2A4A"/>${eyes}${mouth}</svg>`;
+}
+const ic = {
+  video:'<rect x="20" y="40" width="110" height="74" rx="18" fill="#FF6B6B"/><path d="M64 60 L94 77 L64 94Z" fill="#fff"/>',
+  mic:'<rect x="58" y="22" width="34" height="62" rx="17" fill="#4D96FF"/><path d="M42 70 a33 33 0 0 0 66 0" stroke="#4D96FF" stroke-width="9" fill="none"/><path d="M75 104 v22 M58 128 h34" stroke="#4D96FF" stroke-width="9" stroke-linecap="round"/>',
+  calc:'<rect x="38" y="18" width="74" height="114" rx="14" fill="#1E2A4A"/><rect x="48" y="28" width="54" height="26" rx="5" fill="#7CF5E6"/>'+[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${49+c*19}" y="${64+r*21}" width="14" height="15" rx="4" fill="#FFD166"/>`).join('')).join(''),
+  toast:'<rect x="24" y="56" width="102" height="66" rx="20" fill="#B9C2D3"/><rect x="44" y="34" width="26" height="34" rx="8" fill="#E0A458"/><rect x="80" y="34" width="26" height="34" rx="8" fill="#E0A458"/><rect x="104" y="80" width="18" height="8" rx="4" fill="#1E2A4A"/>',
+  map:'<rect x="18" y="30" width="114" height="92" rx="14" fill="#9AD08A"/><path d="M30 104 C60 70 80 100 118 50" stroke="#fff" stroke-width="8" fill="none" stroke-dasharray="2 14" stroke-linecap="round"/><path d="M110 18 c-16 0 -22 14 -16 26 l16 24 l16 -24 c6 -12 0 -26 -16 -26z" fill="#FF6B6B"/><circle cx="110" cy="34" r="6" fill="#fff"/>',
+  cam:'<rect x="22" y="44" width="106" height="76" rx="16" fill="#7B61FF"/><rect x="56" y="32" width="38" height="18" rx="6" fill="#7B61FF"/><circle cx="75" cy="82" r="24" fill="#fff"/><circle cx="75" cy="82" r="12" fill="#1E2A4A"/><path d="M112 30 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4z" fill="#FFD166"/>',
+  sw:'<rect x="44" y="22" width="62" height="106" rx="14" fill="#fff" stroke="#B9C2D3" stroke-width="5"/><rect x="62" y="44" width="26" height="52" rx="8" fill="#1E2A4A"/><rect x="62" y="44" width="26" height="24" rx="8" fill="#FFD166"/>',
+  lang:'<rect x="14" y="28" width="74" height="48" rx="16" fill="#4D96FF"/><text x="51" y="60" font-size="22" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">Hi</text><rect x="62" y="70" width="74" height="48" rx="16" fill="#FFD166"/><text x="99" y="101" font-size="19" font-weight="800" fill="#1E2A4A" text-anchor="middle" font-family="sans-serif">Hola</text>',
+  dog:(t='#C68B59')=>`<ellipse cx="40" cy="78" rx="18" ry="34" fill="#8A5A3B"/><ellipse cx="110" cy="78" rx="18" ry="34" fill="#8A5A3B"/><circle cx="75" cy="75" r="46" fill="${t}"/><ellipse cx="75" cy="96" rx="24" ry="18" fill="#F3D9B9"/><ellipse cx="75" cy="86" rx="9" ry="6" fill="#1E2A4A"/><circle cx="58" cy="66" r="6" fill="#1E2A4A"/><circle cx="92" cy="66" r="6" fill="#1E2A4A"/><path d="M68 100 q7 7 14 0" stroke="#1E2A4A" stroke-width="3" fill="none"/>`,
+  muffin:(top='#D9A066')=>`<path d="M38 82 H112 L102 130 H48Z" fill="#FF8FAB"/><path d="M52 82 L56 130 M68 82 L70 130 M82 82 L80 130 M96 82 L94 130" stroke="#E56B8A" stroke-width="3"/><ellipse cx="75" cy="76" rx="46" ry="32" fill="${top}"/><circle cx="58" cy="68" r="7" fill="#3D2C8D"/><circle cx="92" cy="68" r="7" fill="#3D2C8D"/><circle cx="75" cy="84" r="6" fill="#3D2C8D"/>`,
+  spider:'<g stroke="#1E2A4A" stroke-width="5" stroke-linecap="round" fill="none"><path d="M60 70 L30 48 L18 62"/><path d="M58 80 L24 76 L12 92"/><path d="M60 90 L28 104 L22 124"/><path d="M64 98 L44 124 L46 140"/><path d="M90 70 L120 48 L132 62"/><path d="M92 80 L126 76 L138 92"/><path d="M90 90 L122 104 L128 124"/><path d="M86 98 L106 124 L104 140"/></g><ellipse cx="75" cy="92" rx="24" ry="28" fill="#1E2A4A"/><circle cx="75" cy="58" r="17" fill="#2E3B5E"/><circle cx="68" cy="55" r="5" fill="#fff"/><circle cx="82" cy="55" r="5" fill="#fff"/><circle cx="69" cy="56" r="2" fill="#1E2A4A"/><circle cx="83" cy="56" r="2" fill="#1E2A4A"/>',
+  moon:'<circle cx="75" cy="75" r="52" fill="#C9CED8"/><circle cx="75" cy="75" r="52" fill="none" stroke="#AEB5C2" stroke-width="4"/><circle cx="56" cy="58" r="11" fill="#AEB5C2"/><circle cx="92" cy="88" r="15" fill="#AEB5C2"/><circle cx="62" cy="100" r="7" fill="#AEB5C2"/><circle cx="96" cy="52" r="6" fill="#AEB5C2"/><path d="M38 44 a52 52 0 0 1 40 -20" stroke="#fff" stroke-width="5" fill="none" opacity=".6" stroke-linecap="round"/>',
+  math:'<rect x="16" y="34" width="118" height="82" rx="18" fill="#FFD166"/><text x="75" y="90" font-size="40" font-weight="800" fill="#1E2A4A" text-anchor="middle" font-family="sans-serif">2+2=?</text>',
+  ice:'<rect x="22" y="56" width="58" height="58" rx="12" fill="#BDE7FA" stroke="#7CC6EA" stroke-width="4"/><rect x="66" y="36" width="62" height="62" rx="12" fill="#D6F1FD" stroke="#7CC6EA" stroke-width="4"/><path d="M78 48 h18 M34 68 h16" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M98 112 v26 M85 125 h26 M89 116 l18 18 M107 116 l-18 18" stroke="#4D96FF" stroke-width="4" stroke-linecap="round"/>',
+  penguin:'<ellipse cx="75" cy="84" rx="36" ry="50" fill="#1E2A4A"/><ellipse cx="75" cy="94" rx="24" ry="38" fill="#fff"/><circle cx="64" cy="54" r="5" fill="#fff"/><circle cx="86" cy="54" r="5" fill="#fff"/><circle cx="65" cy="55" r="2.5" fill="#1E2A4A"/><circle cx="87" cy="55" r="2.5" fill="#1E2A4A"/><path d="M68 64 L75 74 L82 64Z" fill="#F79D3B"/><ellipse cx="60" cy="134" rx="13" ry="6" fill="#F79D3B"/><ellipse cx="90" cy="134" rx="13" ry="6" fill="#F79D3B"/><path d="M40 80 q-16 20 -6 40" stroke="#1E2A4A" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M110 80 q16 20 6 40" stroke="#1E2A4A" stroke-width="10" fill="none" stroke-linecap="round"/>',
+  sun:'<g stroke="#F5B700" stroke-width="8" stroke-linecap="round">'+Array.from({length:8},(_,k)=>{const a=k*Math.PI/4;return `<line x1="${75+Math.cos(a)*48}" y1="${75+Math.sin(a)*48}" x2="${75+Math.cos(a)*64}" y2="${75+Math.sin(a)*64}"/>`;}).join('')+'</g><circle cx="75" cy="75" r="36" fill="#FFD166"/><circle cx="66" cy="70" r="4" fill="#8A5A00"/><circle cx="84" cy="70" r="4" fill="#8A5A00"/><path d="M64 84 q11 10 22 0" stroke="#8A5A00" stroke-width="4" fill="none" stroke-linecap="round"/>',
+  lock:'<path d="M50 66 v-14 a25 25 0 0 1 50 0 v14" stroke="#1E2A4A" stroke-width="12" fill="none"/><rect x="34" y="64" width="82" height="66" rx="14" fill="#FF6B6B"/><circle cx="75" cy="92" r="9" fill="#1E2A4A"/><rect x="71" y="96" width="8" height="18" rx="4" fill="#1E2A4A"/>',
+  house:'<path d="M20 74 L75 28 L130 74Z" fill="#FF6B6B"/><rect x="34" y="70" width="82" height="60" rx="6" fill="#FFF1D6"/><rect x="64" y="94" width="22" height="36" rx="4" fill="#4D96FF"/><rect x="42" y="82" width="16" height="16" rx="3" fill="#BDE7FA"/><rect x="92" y="82" width="16" height="16" rx="3" fill="#BDE7FA"/>',
+  school:'<rect x="22" y="62" width="106" height="68" rx="6" fill="#FFD166"/><path d="M14 66 L75 32 L136 66Z" fill="#FF6B6B"/><circle cx="75" cy="56" r="9" fill="#fff"/><path d="M75 50 v6 h5" stroke="#1E2A4A" stroke-width="2.5" fill="none"/><rect x="64" y="98" width="22" height="32" rx="3" fill="#7B61FF"/>'+[34,52,90,108].map(x=>`<rect x="${x}" y="76" width="10" height="12" rx="2" fill="#4D96FF"/>`).join('')+'<path d="M75 32 V12" stroke="#1E2A4A" stroke-width="3"/><path d="M75 12 h18 l-5 5 5 5 h-18Z" fill="#2EC4B6"/>',
+  cake:'<rect x="28" y="86" width="94" height="42" rx="10" fill="#FF8FAB"/><rect x="40" y="58" width="70" height="32" rx="10" fill="#FFD166"/><path d="M28 98 q12 10 23 0 t24 0 t24 0 t23 0" stroke="#fff" stroke-width="5" fill="none"/>'+[56,75,94].map(x=>`<rect x="${x-3}" y="38" width="6" height="22" rx="3" fill="#4D96FF"/><path d="M${x} 26 q6 7 0 12 q-6 -5 0 -12z" fill="#F79D3B"/>`).join(''),
+  pizza:'<path d="M75 132 L26 36 Q75 14 124 36Z" fill="#FFD166"/><path d="M26 36 Q75 14 124 36" stroke="#E0A458" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="62" cy="58" r="9" fill="#FF6B6B"/><circle cx="90" cy="64" r="8" fill="#FF6B6B"/><circle cx="74" cy="92" r="8" fill="#FF6B6B"/><circle cx="84" cy="44" r="3" fill="#3BB273"/><circle cx="66" cy="78" r="3" fill="#3BB273"/>',
+  palette:'<path d="M75 22 c34 0 58 22 58 48 c0 18 -14 22 -26 20 c-12 -2 -18 8 -12 18 c6 12 -6 22 -20 22 c-32 0 -58 -26 -58 -54 c0 -30 26 -54 58 -54z" fill="#FFF1D6" stroke="#E0A458" stroke-width="4"/>'+[[50,52,'#FF6B6B'],[76,40,'#FFD166'],[102,52,'#2EC4B6'],[44,82,'#7B61FF'],[60,106,'#4D96FF']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="10" fill="${c}"/>`).join(''),
+  flask:'<path d="M62 22 h26 v36 l32 56 a10 10 0 0 1 -9 16 h-72 a10 10 0 0 1 -9 -16 l32 -56z" fill="#E8F7F5" stroke="#2EC4B6" stroke-width="5"/><path d="M44 96 h62 l12 22 a6 6 0 0 1 -5 8 h-76 a6 6 0 0 1 -5 -8z" fill="#2EC4B6"/><circle cx="66" cy="108" r="5" fill="#fff"/><circle cx="84" cy="114" r="4" fill="#fff"/><rect x="56" y="16" width="38" height="10" rx="5" fill="#2EC4B6"/>',
+  gear:'<g fill="#4D96FF">'+Array.from({length:8},(_,k)=>`<rect x="66" y="18" width="18" height="24" rx="4" transform="rotate(${k*45} 75 75)"/>`).join('')+'</g><circle cx="75" cy="75" r="40" fill="#4D96FF"/><circle cx="75" cy="75" r="16" fill="#fff"/>',
+  chart:'<rect x="24" y="92" width="22" height="38" rx="5" fill="#7B61FF"/><rect x="58" y="70" width="22" height="60" rx="5" fill="#7B61FF"/><rect x="92" y="44" width="22" height="86" rx="5" fill="#7B61FF"/><path d="M28 74 L66 52 L104 26" stroke="#FFD166" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  eye:'<path d="M14 75 C40 36 110 36 136 75 C110 114 40 114 14 75Z" fill="#fff" stroke="#1BA89B" stroke-width="6"/><circle cx="75" cy="75" r="24" fill="#2EC4B6"/><circle cx="75" cy="75" r="11" fill="#1E2A4A"/><circle cx="82" cy="68" r="5" fill="#fff"/>',
+  scales:'<path d="M75 26 V120" stroke="#7B61FF" stroke-width="7"/><rect x="48" y="118" width="54" height="12" rx="6" fill="#7B61FF"/><path d="M28 44 H122" stroke="#7B61FF" stroke-width="7" stroke-linecap="round"/><path d="M28 44 L14 84 M28 44 L42 84 M122 44 L108 84 M122 44 L136 84" stroke="#7B61FF" stroke-width="3"/><path d="M10 84 a18 12 0 0 0 36 0z" fill="#FFD166"/><path d="M104 84 a18 12 0 0 0 36 0z" fill="#FFD166"/><circle cx="75" cy="24" r="8" fill="#FFD166"/>',
+  robo:'<line x1="75" y1="34" x2="75" y2="18" stroke="#1E2A4A" stroke-width="5"/><circle cx="75" cy="15" r="7" fill="#FF6B6B"/><rect x="28" y="34" width="94" height="78" rx="24" fill="#4D96FF"/><rect x="40" y="46" width="70" height="54" rx="16" fill="#1E2A4A"/><circle cx="60" cy="70" r="8" fill="#7CF5E6"/><circle cx="90" cy="70" r="8" fill="#7CF5E6"/><path d="M64 86 q11 8 22 0" stroke="#7CF5E6" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="50" y="114" width="50" height="22" rx="8" fill="#3A7BE0"/>',
+  flag:'<path d="M40 130 V22" stroke="#1E2A4A" stroke-width="8" stroke-linecap="round"/><path d="M44 24 H120 L104 48 L120 72 H44Z" fill="#3BB273"/><path d="M70 36 l4 9 10 1 -8 6 3 10 -9 -5 -9 5 3 -10 -8 -6 10 -1z" fill="#FFD166"/>',
+  mag:'<circle cx="64" cy="64" r="36" fill="#E8E3FF" stroke="#7B61FF" stroke-width="10"/><path d="M90 90 L124 124" stroke="#7B61FF" stroke-width="14" stroke-linecap="round"/><path d="M48 52 a20 20 0 0 1 20 -14" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>',
+  shield:'<path d="M75 18 C95 30 112 30 124 30 C124 78 110 112 75 132 C40 112 26 78 26 30 C38 30 55 30 75 18Z" fill="#3BB273"/><path d="M75 30 C90 39 102 40 112 40 C111 78 99 104 75 120Z" fill="#fff" opacity=".25"/><path d="M54 76 L69 91 L98 60" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  kidi:'<circle cx="75" cy="82" r="40" fill="#2A1A12"/><circle cx="75" cy="88" r="31" fill="#C68642"/><path d="M44 82 a31 28 0 0 1 62 0z" fill="#2A1A12"/><circle cx="64" cy="92" r="4" fill="#1E2A4A"/><circle cx="86" cy="92" r="4" fill="#1E2A4A"/><path d="M66 104 q9 7 18 0" stroke="#1E2A4A" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="50" y="14" width="50" height="30" rx="15" fill="#2EC4B6"/><text x="75" y="36" font-size="20" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">#1</text>',
+  cookie:'<circle cx="75" cy="75" r="48" fill="#E0A458"/><circle cx="58" cy="60" r="7" fill="#5A3A22"/><circle cx="92" cy="66" r="6" fill="#5A3A22"/><circle cx="70" cy="94" r="7" fill="#5A3A22"/><circle cx="98" cy="92" r="5" fill="#5A3A22"/>',
+};
+const draw = (k, a) => `<svg viewBox="0 0 150 150" aria-hidden="true">${typeof ic[k]==='function'?ic[k](a):ic[k]}</svg>`;
+function kidSVG(shirt, hair, skin){
+  return `<svg viewBox="0 0 110 190" aria-hidden="true"><rect x="30" y="150" width="16" height="36" rx="7" fill="#1E2A4A"/><rect x="64" y="150" width="16" height="36" rx="7" fill="#1E2A4A"/>
+  <rect x="22" y="88" width="66" height="70" rx="24" fill="${shirt}"/><circle cx="55" cy="58" r="40" fill="${hair}"/><circle cx="55" cy="64" r="31" fill="${skin}"/>
+  <path d="M24 56 a31 28 0 0 1 62 0z" fill="${hair}"/><circle cx="44" cy="66" r="4" fill="#1E2A4A"/><circle cx="66" cy="66" r="4" fill="#1E2A4A"/><path d="M46 78 q9 8 18 0" stroke="#1E2A4A" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------- state ---------- */
+const MIS = [
+  {id:'m1', t:'Is it AI?', d:'Spot the things that use AI', c:'#2EC4B6', ic:'video'},
+  {id:'m2', t:'Help Bit learn', d:'Teach Bit with examples', c:'#FF6B6B', ic:'muffin'},
+  {id:'m3', t:'Trust or check?', d:'Is Bit confidently wrong?', c:'#7B61FF', ic:'mag'},
+  {id:'m4', t:"Who's who?", d:'Track the right kid each round', c:'#4D96FF', ic:'kidi'},
+  {id:'m5', t:'Safe or private?', d:'Be an AI detective', c:'#3BB273', ic:'shield'},
+  {id:'m6', t:'Find your AI career', d:'Match your talents to a job', c:'#F5B700', ic:'flag'},
+];
+const ROUNDS = 5, PER = 10, MAXM = ROUNDS * PER, TOTAL = MIS.length * MAXM;
+const shuffle = a => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+let S = {name:'', coins:0, res:{}, done:{}, career:'', last:''};
+let voice = false;
+
+function setBit(mood, text){
+  $('#bitBox').innerHTML = bitSVG(mood||'happy');
+  $('#bub').textContent = text;
+  if (voice) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/\bAI\b/g,'A I')); u.pitch = 1.7; u.rate = 1.02; speechSynthesis.speak(u); } catch(e){} }
+}
+function record(mid, n){
+  (S.res[mid] = S.res[mid] || []).push(n);
+  if (!n) return;
+  S.coins += n;
+  const el = $('#coinN'); el.textContent = S.coins; const box = el.parentElement; box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump');
+}
+const got = mid => (S.res[mid]||[]).reduce((a,b)=>a+b,0);
+function progress(i){ return `<div class="steps" aria-label="Round ${i+1} of ${ROUNDS}">${Array.from({length:ROUNDS},(_,k)=>`<span class="${k<i?'d':''}"></span>`).join('')}</div><p class="sub" style="margin:-4px 0 6px">Round ${i+1} of ${ROUNDS}</p>`; }
+const allDone = () => MIS.every(m => S.done[m.id]);
+
+/* ---------- screens ---------- */
+function showStart(){
+  setBit('happy', "Hi! I'm Bit. Ope and I made this game so you can explore AI. Ready?");
+  board.innerHTML = `<h2>Welcome, AI Explorer!</h2><p class="sub">6 games with Bit. Each game has 5 rounds and up to ${MAXM} coins. Unlock them all!</p>
+  <label for="nm" style="font-weight:700;font-size:20px">What's your first name?</label><br><input id="nm" maxlength="20" autocomplete="off" placeholder="First name">
+  <div class="row" style="justify-content:flex-start"><button class="b-coral" id="go" style="flex:0 1 240px">Start the adventure</button></div>
+  <p class="sub" style="margin-top:18px">Made by Ope, AI researcher, with her robot friend Bit. Nothing you type is saved.</p>`;
+  const go = () => { S = {name: ($('#nm').value||'').trim().slice(0,20) || 'Explorer', coins:0, res:{}, done:{}, career:'', last:''}; $('#coinN').textContent = 0; showHub(); };
+  $('#go').onclick = go; $('#nm').onkeydown = e => { if (e.key==='Enter') go(); };
+}
+function showHub(){
+  if (allDone()) return showResults();
+  const left = MIS.filter(m => !S.done[m.id]).length;
+  setBit('happy', left === 6 ? `Hi ${S.name}! Click any game icon to start. Each one is locked with 50 coins inside!` : `Great job! ${left} game${left>1?'s':''} still locked. Click any icon to play!`);
+  board.innerHTML = `<h2>Pick a game, ${esc(S.name)}!</h2><p class="sub">Click any game icon to start. Unlock all 6 to see your total reward.</p>
+  <div class="hub">${MIS.map((m,k)=>{const d=S.done[m.id];return `<button class="gm ${d?'open':''} ${S.last===m.id?'fresh':''}" data-k="${k}" ${d?'disabled':''} aria-label="${m.t}${d?', completed':', locked, click to play'}">
+    <span class="disc" style="--c:${m.c}">${draw(m.ic)}<span class="badge">${d?`<span class="coin">B</span>`:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" stroke="#fff" stroke-width="2.6" fill="none"/><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#fff"/></svg>'}</span></span>
+    <b>${m.t}</b><small>${d?`${got(m.id)} / ${MAXM} coins`:'5 rounds · 50 coins'}</small></button>`;}).join('')}</div>`;
+  S.last = '';
+  board.querySelectorAll('.gm:not([disabled])').forEach(b => b.onclick = () => { const m = MIS[+b.dataset.k]; S.res[m.id] = []; RUN[m.id](); });
+}
+function celebrate(mid, extra){
+  const m = MIS.find(x=>x.id===mid), r = S.res[mid] || [], g = got(mid);
+  while (r.length < ROUNDS) r.push(0);
+  S.done[mid] = true; S.last = mid;
+  const last = allDone();
+  const msg = g >= 40 ? `Woohoo, ${S.name}! You unlocked ${g} coins!` : g > 0 ? `Nice work! You unlocked ${g} coins. Keep going!` : `Those coins stayed locked this time. You'll get them next time!`;
+  setBit(g > 0 ? 'sure' : 'confused', (extra ? extra + ' ' : '') + msg);
+  board.innerHTML = `<div class="party" id="party"></div><h2>Mission complete!</h2>
+  <p class="sub">${m.t} · your coin vault</p>
+  <div class="vault">${r.map((c,k)=>`<span class="slot ${c? (c===PER?'win':'half') : 'lock'}" style="animation-delay:${0.25+k*0.35}s"><b>${c?'+'+c:''}</b></span>`).join('')}</div>
+  <div class="big" style="text-align:center">${g} <span style="font-size:.45em;opacity:.7">/ ${MAXM} coins</span></div>
+  <p class="sub" style="text-align:center">${r.filter(c=>c).length} unlocked · ${r.filter(c=>!c).length} locked</p>
+  <div class="row"><button class="b-coral" id="nx">${last ? 'See my total reward' : 'Back to the games'}</button></div>`;
+  if (g > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cols = ['#FF6B6B','#2EC4B6','#FFD166','#7B61FF','#4D96FF','#F5B700'];
+    $('#party').innerHTML = Array.from({length: 18 + g}, (_,k) => `<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};animation-delay:${Math.random()*1.2}s;animation-duration:${1.8+Math.random()*1.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');
+  }
+  $('#nx').onclick = () => last ? showResults() : showHub();
+}
+
+/* generic 5-round runner */
+function seq(mid, items, render, endMsg){
+  let i = 0;
+  const next = () => { if (i >= items.length) return celebrate(mid, endMsg); render(items[i], i, (coins, ok, msg, mood) => {
+      record(mid, coins);
+      setBit(mood || (ok?'happy':'confused'), msg);
+      const fb = document.createElement('div'); fb.className = 'fb ' + (ok?'ok':'no');
+      fb.textContent = (coins?`+${coins} coins! `:'Coin locked. ') + msg; board.appendChild(fb);
+      board.querySelectorAll('.row button').forEach(b=>b.disabled=true);
+      const r = document.createElement('div'); r.className='row'; r.innerHTML = `<button id="nx">${i+1<items.length?'Next round':'Finish mission'}</button>`; board.appendChild(r);
+      $('#nx').focus(); $('#nx').onclick = () => { i++; next(); };
+    }); };
+  next();
+}
+
+const RUN = {
+m1(){
+  const pool = [
+    {n:'An app that suggests videos you might like', k:'video', ai:true, w:'It learns what you like to watch.'},
+    {n:'A calculator', k:'calc', ai:false, w:'It follows exact rules. It never learns.'},
+    {n:'A voice helper that answers your questions', k:'mic', ai:true, w:'It learned to understand speech from lots of examples.'},
+    {n:'A toaster', k:'toast', ai:false, w:'It just heats bread for a set time.'},
+    {n:'A map app that finds the fastest way home', k:'map', ai:true, w:'It learns from traffic patterns.'},
+    {n:'A light switch', k:'sw', ai:false, w:'On or off. No learning at all!'},
+    {n:'A camera filter that finds your face', k:'cam', ai:true, w:'It learned what faces look like from many pictures.'},
+    {n:'A translation app', k:'lang', ai:true, w:'It learned languages from millions of sentences.'},
+  ];
+  const items = shuffle([...pick(pool.filter(x=>x.ai),3), ...pick(pool.filter(x=>!x.ai),2)]);
+  setBit('happy', 'AI is a computer program that learns from examples. Is each thing AI or not?');
+  seq('m1', items, (it, i, done) => {
+    board.innerHTML = `${progress(i)}<h2>Is it AI?</h2><p class="sub">Does it learn from examples?</p>
+    <div class="item">${draw(it.k)}<div class="name">${it.n}</div></div>
+    <div class="row"><button class="b-teal" id="y">Yes, it's AI</button><button class="b-coral" id="n">Not AI</button></div>`;
+    $('#y').onclick = () => done(it.ai?PER:0, it.ai, (it.ai?'Right! ':'Not quite. ') + it.w);
+    $('#n').onclick = () => done(!it.ai?PER:0, !it.ai, (!it.ai?'Right! ':'Not quite. ') + it.w);
+  }, 'AI learns from examples. Calculators and toasters just follow rules.');
+},
+m2(){
+  const mid = 'm2';
+  const pool = [['dog','#C68B59',1],['muffin','#D9A066',0],['dog','#E0B080',1],['cookie','',0],['dog','#6D4C41',1],['muffin','#C98B52',0]];
+  const pics = shuffle([...pick(pool.filter(p=>p[2]),2), ...pick(pool.filter(p=>!p[2]),2)]);
+  let i = 0, learned = 0;
+  const intro = () => {
+    setBit('confused', 'Hmm... is that a dog? I really am not sure!');
+    board.innerHTML = `<h2>Help Bit learn</h2><p class="sub">Bit only knows what it learned from. Right now, it's mixed up!</p>
+    <div class="item">${draw('muffin')}<div class="name">Bit's guess: "A dog?"</div></div>
+    <div class="row"><button class="b-coral" id="go">Teach Bit with examples</button></div>`;
+    $('#go').onclick = sort;
+  };
+  const sort = () => {
+    if (i >= pics.length) return test();
+    const [k, t, isDog] = pics[i];
+    board.innerHTML = `${progress(i)}<h2>Sort the example</h2><p class="sub">Bit's learning meter</p>
+    <div class="meter"><i style="width:${learned/pics.length*100}%"></i></div>
+    <div class="item" style="margin-top:14px">${draw(k, t||undefined)}</div>
+    <div class="row"><button class="b-blue" id="d">Dog</button><button class="b-yel" id="nd">Not a dog</button></div>`;
+    const ans = g => { const ok = g === !!isDog; if (ok) learned++; record(mid, ok?PER:0);
+      board.querySelectorAll('.row button').forEach(b=>b.disabled=true);
+      setBit(ok?'happy':'confused', ok ? `+${PER} coins! Thanks, I added that to my examples.` : (isDog ? 'Coin locked. That one was a dog!' : 'Coin locked. That one is a treat, not a dog!'));
+      i++; setTimeout(sort, 1100); };
+    $('#d').onclick = () => ans(true); $('#nd').onclick = () => ans(false);
+  };
+  const test = () => {
+    setBit('sure', "Let me try again... That's NOT a dog. It's a muffin!");
+    board.innerHTML = `${progress(4)}<h2>Test time!</h2><div class="item">${draw('muffin','#D49A5E')}<div class="name">Bit's new guess: "A muffin!"</div></div>
+    <p class="say" style="margin-top:16px">Why did Bit get it right this time?</p>
+    <div class="opt" id="o">${shuffle([['It saw more examples',1],['It got new batteries',0],['It guessed randomly',0]]).map(([t,a])=>`<button data-a="${a}">${t}</button>`).join('')}</div>`;
+    board.querySelectorAll('#o button').forEach(b => b.onclick = () => {
+      board.querySelectorAll('#o button').forEach(x=>x.disabled=true);
+      const ok = b.dataset.a==='1'; record(mid, ok?PER:0);
+      setBit(ok?'happy':'confused', ok ? 'Yes! More examples help AI make better guesses.' : 'Not quite. I got better because I saw more examples!');
+      setTimeout(() => celebrate(mid, 'More examples help AI learn.'), 1500);
+    });
+  };
+  intro();
+},
+m3(){
+  const pool = [
+    {k:'spider', s:'A spider has 8 legs.', p:92, t:true, w:'True! Spiders have 8 legs.'},
+    {k:'moon', s:'The moon is made of cheese.', p:97, t:false, w:'Not true! The moon is made of rock.'},
+    {k:'math', s:'2 + 2 = 5', p:90, t:false, w:'Not true! 2 + 2 = 4.'},
+    {k:'ice', s:'Water freezes at 0°C (32°F).', p:88, t:true, w:'True! That is when water turns to ice.'},
+    {k:'penguin', s:'Penguins fly high in the sky.', p:94, t:false, w:"Not true! Penguins can't fly, but they swim fast."},
+    {k:'muffin', s:'That muffin is a dog.', p:96, t:false, w:"Not true! It's a blueberry muffin."},
+    {k:'sun', s:'The sun is a star.', p:91, t:true, w:'True! The sun is our closest star.'},
+  ];
+  const items = shuffle([...pick(pool.filter(x=>!x.t),3), ...pick(pool.filter(x=>x.t),2)]);
+  seq('m3', items, (it, i, done) => {
+    setBit('sure', `I'm ${it.p}% sure!`);
+    board.innerHTML = `${progress(i)}<h2>Trust or check?</h2><p class="sub">Bit says:</p>
+    <div class="item">${draw(it.k)}<div class="name">"${it.s}"</div></div><div class="conf">How sure Bit sounds <div class="meter"><i style="width:${it.p}%"></i></div> ${it.p}%</div>
+    <div class="row"><button class="b-green" id="tr">Trust it</button><button class="b-purp" id="ck">Check it</button></div>`;
+    $('#tr').onclick = () => done(it.t?PER:0, it.t, it.t ? it.w : `Oh no! ${it.w} Bit was confidently wrong.`, it.t?'happy':'confused');
+    $('#ck').onclick = () => done(it.t?5:PER, true, it.t ? `Good habit! ${it.w} Checking is always smart.` : `Great detective work! ${it.w}`, it.t?'happy':'confused');
+  }, 'Bit sounded sure every time, but was wrong 3 times! Sounding sure is not the same as being right.');
+},
+m4(){
+  const mid = 'm4';
+  const kids = [['#2EC4B6','#2A1A12','#8D5524'],['#FF6B6B','#6B3E26','#F1C27D'],['#7B61FF','#1E1E1E','#C68642']];
+  const rounds = [{sw:2, ms:850, crowd:3, cars:1},{sw:3, ms:720, crowd:4, cars:1},{sw:3, ms:620, crowd:5, cars:2},{sw:4, ms:540, crowd:6, cars:2},{sw:5, ms:480, crowd:8, cars:2}];
+  const SH = ['#F79D3B','#9AA5B1','#FF6B9A','#5C9E6E','#C9A227','#6B7FD7','#B565A7','#E0A458'], HR = ['#2A1A12','#6B3E26','#1E1E1E','#C2783A'], SK = ['#8D5524','#F1C27D','#C68642','#FFDBAC','#5C3A21'];
+  const CARC = ['#FF6B6B','#FFD166','#4D96FF','#3BB273'];
+  const carSVG = c => `<svg viewBox="0 0 240 110" aria-hidden="true"><ellipse cx="120" cy="102" rx="108" ry="7" fill="#1E2A4A" opacity=".2"/><path d="M14 78 Q14 54 40 50 L70 22 Q78 14 92 14 L160 14 Q174 14 184 24 L210 50 Q232 54 232 76 L232 84 Q232 90 226 90 L20 90 Q14 90 14 84Z" fill="${c}"/><path d="M78 26 Q84 22 92 22 L118 22 L118 50 L56 50Z" fill="#CDEFFF"/><path d="M128 22 L160 22 Q168 22 174 28 L196 50 L128 50Z" fill="#CDEFFF"/><rect x="210" y="60" width="16" height="10" rx="4" fill="#FFF3B0"/><rect x="18" y="62" width="12" height="8" rx="3" fill="#FF6B6B"/><path d="M14 72 H232" stroke="#fff" stroke-width="3" opacity=".35"/><circle cx="64" cy="88" r="18" fill="#1E2A4A"/><circle cx="64" cy="88" r="8" fill="#B9C2D3"/><circle cx="184" cy="88" r="18" fill="#1E2A4A"/><circle cx="184" cy="88" r="8" fill="#B9C2D3"/></svg>`;
+  let r = 0;
+  const X = [17, 50, 83];
+  const goal = [Math.floor(Math.random()*3)];
+  while (goal.length < rounds.length) { const prev = goal[goal.length-1]; goal.push((prev + 1 + Math.floor(Math.random()*2)) % 3); }
+  const play = () => {
+    if (r >= rounds.length) return celebrate(mid, "AI uses clues like clothes and how people walk to keep tags right. That's what Ope studies!");
+    let pos = [0,1,2];
+    const G = goal[r] + 1;
+    const R = rounds[r];
+    setBit('happy', r === 0 ? `Watch kid #${G}. Look out for the busy crowd and the car driving past!` : `Round ${r+1}: new target! Watch kid #${G}. More people now, and faster!`);
+    board.innerHTML = `${progress(r)}<h2>Who's who?</h2><p class="sub">Name tags will hide. Then find <b class="find">#${G}</b>!</p>
+    <div class="arena" id="ar">${Array.from({length:R.crowd},(_,w)=>`<div class="walker ${w%2?'rev':''}" style="animation-duration:${6+Math.random()*5}s;animation-delay:-${Math.random()*8}s">${kidSVG(SH[(w+r)%SH.length], HR[w%HR.length], SK[(w*3+r)%SK.length])}</div>`).join('')}<div class="pole" style="left:35%"></div><div class="pole" style="left:65%"></div><div class="car" id="car">${carSVG(CARC[r%CARC.length])}</div>${kids.map((k,j)=>`<button class="kid" data-k="${j}" style="left:${X[j]}%;z-index:${j+2}" aria-label="Kid ${j+1}">${kidSVG(...k)}<span class="tag">#${j+1}</span></button>`).join('')}</div>
+    <div class="row"><button class="b-blue" id="st">Start the walk</button></div>`;
+    const els = [...board.querySelectorAll('.kid')];
+    els.forEach(e => { e.disabled = true; e.style.transitionDuration = rounds[r].ms + 'ms'; });
+    const car = $('#car');
+    const drive = rev => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; car.classList.remove('go','rev'); void car.offsetWidth; if (rev) car.classList.add('rev'); car.classList.add('go'); };
+    $('#st').onclick = () => {
+      $('#st').disabled = true;
+      els.forEach(e => e.querySelector('.tag').textContent = '?');
+      let n = 0;
+      const step = () => {
+        if (n >= rounds[r].sw) {
+          setBit('happy', `Which kid is #${G}? Tap them!`);
+          els.forEach(e => { e.disabled = false; e.onclick = () => {
+            const ok = +e.dataset.k === goal[r];
+            els.forEach((x,j) => { x.disabled = true; x.querySelector('.tag').textContent = '#'+(j+1); });
+            record(mid, ok?PER:0);
+            els[goal[r]].querySelector('.tag').classList.add('hit');
+            setBit(ok?'happy':'confused', ok ? `+${PER} coins! You found #${G}!` : `Coin locked. That wasn't #${G}. The tags got mixed up! That happens to AI too.`);
+            const rw = document.createElement('div'); rw.className='row'; rw.innerHTML = `<button id="nx">${r+1<rounds.length?'Next round':'Finish mission'}</button>`; board.appendChild(rw);
+            $('#nx').onclick = () => { r++; play(); };
+          }; });
+          return;
+        }
+        if (n === 0) drive(false);
+        if (R.cars > 1 && n === R.sw - 2) drive(true);
+        const a = Math.floor(Math.random()*3), b = (a + 1 + Math.floor(Math.random()*2)) % 3;
+        const ka = pos.indexOf(a), kb = pos.indexOf(b);
+        pos[ka] = b; pos[kb] = a;
+        els[ka].style.left = X[b] + '%'; els[kb].style.left = X[a] + '%';
+        els[ka].style.zIndex = 2 + (n%2); els[kb].style.zIndex = 3 - (n%2);
+        n++; setTimeout(step, rounds[r].ms + 150);
+      };
+      setTimeout(step, 400);
+    };
+  };
+  play();
+},
+m5(){
+  const pool = [
+    {k:'palette', q:"What's your favorite color?", safe:true, w:'Favorite colors are fine to share.'},
+    {k:'lock', q:"What's your password?", safe:false, w:'Never share passwords, not even with AI!'},
+    {k:'house', q:'Where do you live?', safe:false, w:'Your home address stays private.'},
+    {k:'dog', q:"What's your favorite animal?", safe:true, w:'Fun facts like that are okay.'},
+    {k:'school', q:'What school do you go to?', safe:false, w:'Your school name is private information.'},
+    {k:'cake', q:"What's your full name and birthday?", safe:false, w:'Keep those private. Ask a grown-up if unsure.'},
+    {k:'pizza', q:"What's your favorite food?", safe:true, w:"That's safe to share. Yum!"},
+  ];
+  const items = shuffle([...pick(pool.filter(x=>!x.safe),3), ...pick(pool.filter(x=>x.safe),2)]);
+  seq('m5', items, (it, i, done) => {
+    setBit('happy', it.q);
+    board.innerHTML = `${progress(i)}<h2>Safe or private?</h2><p class="sub">Bit asks:</p><div class="item">${draw(it.k)}<div class="name">"${it.q}"</div></div>
+    <div class="row"><button class="b-green" id="s">Safe to share</button><button class="b-coral" id="p">Keep it private</button></div>`;
+    $('#s').onclick = () => done(it.safe?PER:0, it.safe, (it.safe?'Correct! ':'Careful! ') + it.w);
+    $('#p').onclick = () => done(!it.safe?PER:0, !it.safe, (!it.safe?'Correct! ':"That one's okay! ") + it.w);
+  }, "You're a real AI detective!");
+},
+m6(){
+  const mid = 'm6';
+  const C = {
+    research:['AI Research Scientist','Explores big questions and discovers new ideas','asking “why?”','#2EC4B6'],
+    ml:['Machine Learning Engineer','Teaches computers to learn from examples','solving puzzles','#4D96FF'],
+    data:['Data Scientist','Finds hidden stories in numbers','math & patterns','#7B61FF'],
+    vision:['Computer Vision Engineer','Helps computers see pictures and videos','photos & videos','#1BA89B'],
+    language:['Language AI Engineer','Helps computers understand words & languages','words & languages','#F79D3B'],
+    robot:['Robotics Engineer','Works with smart robots in hospitals, farms & Mars','gadgets','#FF6B6B'],
+    ethics:['AI Ethics & Policy Specialist','Makes sure AI is fair and safe for everyone','fairness','#7B61FF'],
+    product:['AI Product Manager','Team captain who makes sure AI tools help people','leading a team','#3BB273'],
+    design:['AI Designer','Makes AI tools easy and fun to use','art & drawing','#FF6B9A'],
+  };
+  const Q = [
+    ['Which sounds most fun?', [['Asking big “why” questions','research'],['Solving tricky puzzles','ml'],['Drawing and designing','design'],['Building gadgets','robot']]],
+    ['Pick a superpower!', [['Super eyesight','vision'],['Speak every language','language'],['Read numbers like a story','data'],['Always know what is fair','ethics']]],
+    ['In a group project, you like to...', [['Lead the team','product'],['Make it look great','design'],['Make sure it is fair for everyone','ethics'],['Find the facts','data']]],
+    ['Your favorite school subject?', [['Math','ml'],['Science','research'],['Art','design'],['Reading and languages','language']]],
+    ['What would you invent?', [['A robot helper','robot'],['A camera that finds lost pets','vision'],['An app everyone loves','product'],['A machine that learns new tricks','ml']]],
+  ];
+  const CI = {research:'flask', ml:'gear', data:'chart', vision:'eye', language:'lang', robot:'robo', ethics:'scales', product:'flag', design:'palette'};
+  const tally = {}; let i = 0;
+  const ask = () => {
+    if (i >= Q.length) return result();
+    const [q, opts] = Q[i];
+    setBit('happy', q);
+    board.innerHTML = `${progress(i)}<h2>Find your AI career</h2><p class="sub">${q} Every answer unlocks ${PER} coins!</p><div class="opt">${shuffle(opts).map(([t,k])=>`<button data-k="${k}">${draw(CI[k])}<span>${t}</span></button>`).join('')}</div>`;
+    board.querySelectorAll('.opt button').forEach(b => b.onclick = () => { tally[b.dataset.k] = (tally[b.dataset.k]||0) + 1; record(mid, PER); i++; ask(); });
+  };
+  const result = () => {
+    const best = Object.keys(tally).sort((a,b)=>tally[b]-tally[a])[0];
+    const [t, d, love, col] = C[best];
+    S.career = t;
+    setBit('sure', `${S.name}, you could be a ${t}! Here's how to get there.`);
+    board.innerHTML = `<h2>Your AI career match</h2><div class="career" style="background:${col};display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center"><span class="cic">${draw(CI[best])}</span><div><h3>${t}</h3><p style="margin:6px 0 0;font-size:20px">${d}.</p><p style="margin:4px 0 0">Great if you love: ${love}</p></div></div>
+    <p class="say" style="margin-top:16px">6 steps to get there</p>
+    <ol class="st"><li>Explore what you love and stay curious</li><li>Do your best in math, reading, and science</li><li>Practice teamwork and sharing ideas</li><li>Try clubs, science fairs, and camps</li><li>Be an AI detective: check AI's answers</li><li>Never stop learning!</li></ol>
+    <div class="row"><button class="b-coral" id="col">Collect my coins</button></div>`;
+    $('#col').onclick = () => celebrate(mid, `Future ${t}!`);
+  };
+  ask();
+},
+};
+
+function showResults(){
+  const pct = S.coins / TOTAL, stars = pct >= .85 ? 3 : pct >= .6 ? 2 : pct > 0 ? 1 : 0;
+  const rank = stars===3 ? 'Gold AI Explorer' : stars===2 ? 'Silver AI Explorer' : stars===1 ? 'Bronze AI Explorer' : 'AI Explorer in training';
+  setBit('sure', `Wow, ${S.name}! You are a ${rank}! The future of AI needs you!`);
+  board.innerHTML = `<div class="party" id="party"></div><h2>${esc(S.name)}'s total reward</h2>
+  <div class="stars" aria-label="${stars} of 3 stars">${[0,1,2].map(k=>`<span class="${k<stars?'':'off'}">&#9733;</span>`).join('')}</div>
+  <div class="big">${S.coins} <span style="font-size:.45em;opacity:.7">/ ${TOTAL} coins</span></div>
+  <p style="font-size:24px;font-weight:800;margin:0">${rank}${S.career?` · Future ${esc(S.career)}`:''}</p>
+  <div class="bars">${MIS.map(m=>`<div class="bar"><span>${m.t}</span><div class="meter"><i style="width:${got(m.id)/MAXM*100}%"></i></div><span>${got(m.id)}/${MAXM}</span></div>`).join('')}</div>
+  <div class="row"><button class="b-coral" id="again">Play again</button></div>`;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cols = ['#FF6B6B','#2EC4B6','#FFD166','#7B61FF','#4D96FF','#F5B700'];
+    $('#party').innerHTML = Array.from({length:60}, (_,k) => `<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};animation-delay:${Math.random()*1.5}s;animation-duration:${2+Math.random()*1.5}s"></i>`).join('');
+  }
+  $('#again').onclick = () => { const n = S.name; S = {name:n, coins:0, res:{}, done:{}, career:'', last:''}; $('#coinN').textContent = 0; showHub(); };
+}
+
+$('#snd').onclick = () => { voice = !voice; $('#snd').textContent = "Bit's voice: " + (voice?'on':'off'); $('#snd').setAttribute('aria-pressed', voice); if (!voice) { try { speechSynthesis.cancel(); } catch(e){} } else setBit('happy', $('#bub').textContent); };
+window.claude?.hot?.snapshot?.(() => S);
+const start = d => { if (d && d.name && d.done) { S = Object.assign(S, d); $('#coinN').textContent = S.coins; showHub(); } else showStart(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
