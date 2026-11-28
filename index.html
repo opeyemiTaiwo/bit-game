@@ -141,7 +141,6 @@ input{font:inherit;font-size:22px;padding:10px 16px;border-radius:16px;border:3p
 <header class="top">
   <h1>Bit's AI Adventure</h1>
   <button class="snd" id="fs">Full screen</button>
-  <button class="snd" id="snd" aria-pressed="false">Bit's voice: off</button>
   <div class="coins" aria-live="polite"><span class="coin">B</span><span id="coinN">0</span></div>
 </header>
 <main>
@@ -229,12 +228,10 @@ const ROUNDS = 5, PER = 10, MAXM = ROUNDS * PER, TOTAL = MIS.length * MAXM;
 const shuffle = a => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; };
 const pick = (a, n) => shuffle(a).slice(0, n);
 let S = {name:'', coins:0, res:{}, done:{}, career:'', last:''};
-let voice = false;
 
 function setBit(mood, text){
   $('#bitBox').innerHTML = bitSVG(mood||'happy');
   $('#bub').textContent = text;
-  if (voice) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/\bAI\b/g,'A I')); u.pitch = 1.7; u.rate = 1.02; speechSynthesis.speak(u); } catch(e){} }
 }
 function record(mid, n){
   (S.res[mid] = S.res[mid] || []).push(n);
@@ -524,7 +521,6 @@ function showResults(){
   $('#again').onclick = () => { const n = S.name; S = {name:n, coins:0, res:{}, done:{}, career:'', last:''}; $('#coinN').textContent = 0; showHub(); };
 }
 
-$('#snd').onclick = () => { voice = !voice; $('#snd').textContent = "Bit's voice: " + (voice?'on':'off'); $('#snd').setAttribute('aria-pressed', voice); if (!voice) { try { speechSynthesis.cancel(); } catch(e){} } else setBit('happy', $('#bub').textContent); };
 $('#fs').onclick = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => setBit('confused', "Full screen isn't allowed here. Try the Full screen button on your hosted link, or press F11.")); } catch(e) {} };
 document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
 window.claude?.hot?.snapshot?.(() => S);
